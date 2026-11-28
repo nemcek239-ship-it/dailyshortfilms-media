@@ -1,0 +1,28 @@
+name: fetch-media
+# When a job file jobs/<name>.url is pushed, download the URL it holds into media/<name>.<ext> and commit it.
+on:
+  push:
+    paths: ["jobs/*.url"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download every pending job
+        run: |
+          mkdir -p media
+          for j in jobs/*.url; do
+            [ -e "$j" ] || continue
+            name=$(basename "$j" .url); url=$(head -n1 "$j"); ext=$(sed -n 2p "$j"); ext=${ext:-mp3}
+            curl -fsSL --retry 3 -o "media/$name.$ext" "$url"
+            git rm -q "$j"
+          done
+      - name: Commit
+        run: |
+          git config user.name "dailyshortfilms-bot"; git config user.email "bot@users.noreply.github.com"
+          git add -A media jobs
+          git commit -m "Fetch media" || exit 0
+          git push
