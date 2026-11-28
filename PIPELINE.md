@@ -33,7 +33,7 @@ Do NOT use Higgsfield. Voice = ElevenLabs connector. Public hosting = this repo 
 ## 3. Voice → repo
 1. `creative_generate_speech`: model `eleven_v4`, voice `EkK5I93UQWFDigLMpZcX` (James – Husky, Engaging and Bold), `generations_count: 1`. Never call it twice for one script.
 2. Wait ~20 s, `creative_get_generations` → `full_res_url` (the workspace cannot download it directly: the host is blocked).
-3. Write `jobs/<slug>-narration.url` = line 1 the URL, line 2 `mp3`; commit + push. The GitHub Action `fetch-media` downloads it to `media/<slug>-narration.mp3` within ~30 s. Poll `git fetch --depth=5 origin main` every 10 s (max 3 min), then `git merge --ff-only origin/main`. Use a NEW unique file name every time (an unchanged path does not trigger the action).
+3. `mkdir -p jobs` (the folder disappears when empty), then write `jobs/<slug>-narration.url` = line 1 the URL, line 2 `mp3`; commit + push. The GitHub Action `fetch-media` downloads it to `media/<slug>-narration.mp3` within ~30 s. Poll `git fetch --depth=5 origin main` every 10 s (max 3 min), then `git merge --ff-only origin/main`. Use a NEW unique file name every time (an unchanged path does not trigger the action).
 
 ## 4. Word timings
 1. Write the script as phrases (one per line, split at every pause) → `tools/phrases.py media/<slug>-narration.mp3 phrases.txt transcript.json` (fix lines until the region count matches).
