@@ -21,7 +21,9 @@ Do NOT use Higgsfield. Voice = ElevenLabs connector. Public hosting = this repo 
 5. Retry each line in `pending.md` once (same params as written there). Remove the lines that succeed.
 
 ## 1. Pick the story
-- Rotate the type by the last entry in `published.md`: **dilemma** ("would you choose 1 or 2", ends with a choice card + "COMMENT 1 OR 2!", like `engine/src/projects/five-seconds`) → **psychology/money fact** acted out (like `twenty-auction`) → **true story with a twist** → repeat.
+- Read `insights.md` (rewritten every morning ~4:35 by the analytics task from real YouTube + Instagram stats) and follow its **Next pick** section: the morning run takes "Run 1", the evening run "Run 2". If the last entry in `published.md` already used that type today, take the other pick.
+- Fallback when `insights.md` is missing or older than 3 days: rotate by the last entry in `published.md`: **dilemma** ("would you choose 1 or 2", ends with a choice card + "COMMENT 1 OR 2!", like `engine/src/projects/five-seconds`) → **psychology/money fact** acted out as a story (like `twenty-auction`) → **true story with a twist** → repeat.
+- Say in the final Slovak message which type you picked and why (one line from `insights.md`).
 - Never repeat a topic in `published.md`. Original characters only; no brands, no real people as characters (naming a researcher in narration is fine).
 - Any fact: find the primary source with web search first and keep the numbers exact. Put the source in the YouTube description.
 
