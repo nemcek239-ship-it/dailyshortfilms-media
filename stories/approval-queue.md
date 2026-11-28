@@ -1,9 +1,6 @@
-# Story queue (fiction from ChatGPT via Notion "DailyShortFilms – Príbehy")
-# Filled by the sync task (5:05 and 17:05) from Notion rows with Stav = "Nový".
-# The autopilot takes the FIRST block, makes the video, then moves the block to stories/used.md with the slug.
-# Format of one block:
-# ## <notion page id> | <title> | <genre>
-# <story text>
+# Approval queue: fictional stories from Marko (ChatGPT). NOT for the automatic 6:00 autopilot.
+# The 18:00 story video is made in Marko's live session ~16:15, sent to him, and published only after he approves it.
+# After publishing, move the block to stories/used.md as: ## <notion id> | <title> | <genre> | <date> | <slug>
 
 ## 42697ffb-b66b-815c-8825-fbb4c041e5c1 | The Last Door | survival
 You have 60 seconds to escape a room filling with water. There are three doors. One has a red handle. One has a blue handle. The last has no handle at all. You choose the red door. Nothing happens. Water reaches your neck. You finally notice a small message written on the wall: "The exit is behind you." You turn around. The wall is slowly opening. But something is standing inside the darkness. Would you enter?
