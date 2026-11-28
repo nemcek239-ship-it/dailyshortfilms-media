@@ -54,7 +54,7 @@ Do NOT use Higgsfield. Voice = ElevenLabs connector. Public hosting = this repo 
 1. Commit `videos/<YYYY-MM-DD>-<slug>/final.mp4` + `cover.jpg` (+ the project source under `engine/src/projects/<slug>`), push, and check both raw URLs return 200:
    `https://raw.githubusercontent.com/nemcek239-ship-it/dailyshortfilms-media/main/videos/<YYYY-MM-DD>-<slug>/final.mp4`
 2. Instagram: `create_video_post` {video_url, cover_url, share_to_feed: true, caption (hook + question + 5–7 hashtags)}.
-3. YouTube: `upload_video` {video_url, title ≤ 100 chars ending in `#shorts`, description (story line, question, source, hashtags), tags, category_id "27", made_for_kids false, privacy_status "public"}. If YouTube answers "rate-limited", wait 60 s and try ONCE more; if it fails again, append the full params as one JSON line to `pending.md` (next run retries).
+3. YouTube: `upload_video` {video_url, title ≤ 100 chars ending in `#shorts`, description (story line with 1 keyword from the SEO keyword bank in `insights.md`, question, source, hashtags), tags (3–5 matching keywords from that bank + topic tags), category_id "27", made_for_kids false, privacy_status "public"}. If YouTube answers "rate-limited", wait 60 s and try ONCE more; if it fails again, append the full params as one JSON line to `pending.md` (next run retries).
 4. TikTok: `SendUserFile` (status proactive) with final.mp4 + cover.jpg, caption = the ready-to-paste TikTok description.
 5. `SendUserMessage` in Slovak: title, what got published where (Instagram ✅ / YouTube ✅ or ⏳ pending / TikTok: posli z mobilu), remaining ElevenLabs characters.
 6. Append to `published.md`: `| date time | slug | type | title | source | IG media id | YT id or pending |`, commit, push.

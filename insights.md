@@ -32,3 +32,20 @@ Updated: 2026-11-28 18:40 (Bratislava), baseline from the last 30 days (YouTube 
 3. Dilemmas get fewer views but the most comments and shares.
 4. Retention is best when the twist lands in the last third (99 % on "$10 Million… dead 20 years").
 5. Caveat: older videos have had more days to collect views; compare new ones at the same age (first 24 h).
+
+## SEO keyword bank (OpenSEO, US English, 28.11.2026; project "DailyShortFilms")
+Use these words in YouTube titles, descriptions and tags, and in IG/TikTok captions, when they fit the video. Volume = Google searches per month, KD = difficulty 0–100 (low = easy).
+| Keyword | Volume | KD | Use for |
+|---|---|---|---|
+| true story | 27 100 | 36 | tag on every true story |
+| spend bill gates money | 27 100 | 0 | dilemma idea: "Could you spend $100 billion?" (no real person as a character; the name only in the title/description) |
+| how much money is in the world | 18 100 | 11 | money-fact story idea |
+| invent money | 5 400 | 2 | story idea: who invented money / the first coin |
+| survival stories | 1 900 | 12 | tag + description on every survival video |
+| real survival stories / true life stories of survival | 480 / 390 | 19 / 9 | description line + tags |
+| unbelievable true stories | 390 | 0 | tag; title phrase "Unbelievable… but true" |
+| true real life stories | 390 | 15 | tag |
+| craziest survival stories | 320 | 13 | tag |
+| most unbelievable true stories in history | 210 | 0 | description line on history twists |
+| would you rather money questions | 110 | 0 | tag on every money dilemma |
+Rules: keep the title dramatic first (that is what wins on Shorts); add 1 keyword naturally in the description's first line and 3–5 keyword tags. OpenSEO credits are limited (364 left): the autopilot does NOT call OpenSEO; Marko or a live session refreshes this bank.
