@@ -4,7 +4,8 @@ import { AbsoluteFill, staticFile, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { Captions, Sfx, Soundtrack } from "./kit";
 import { CHUNKS, VOICE_END, WORDS } from "./words";
-import { Bean, blink, CamKey, camAt, CameraRig, canvasTex, G, Glow, Ink, kick, lerp, P, ramp, RendererSetup, smoother } from "./kit3d";
+import { Char2D } from "./chars2d";
+import { blink, CamKey, camAt, CameraRig, canvasTex, G, Glow, Ink, kick, lerp, P, ramp, RendererSetup, smoother } from "./kit3d";
 
 // "But I Wore the Juice" (9:16, 3D, inked-painted look). True story: 1995, Pittsburgh — a man robbed two banks in daylight
 // with no mask, smiled at the cameras, because he had rubbed lemon juice on his face (lemon juice = invisible ink).
@@ -30,41 +31,40 @@ export const SFX: Sfx[] = [
 
 // ---------- cameras (a new framing every ~1 s; hard cuts only between sets) ----------
 const CAMS: CamKey[] = [
-  // street + bank, day
-  { f: 0, pose: { pos: [ST + 2.6, 0.5, 3.2], look: [ST - 0.4, 1.6, -5], fov: 64, roll: -3 } },
-  { f: 34, dur: 22, pose: { pos: [ST + 2.0, 0.9, 1.6], look: [ST - 0.6, 1.4, -4.4], fov: 60 } },            // 1995
-  { f: 78, dur: 20, pose: { pos: [ST - 1.4, 1.4, -1.4], look: [ST - 0.2, 1.2, -4.6], fov: 56, roll: 3 } },  // robbed (orbit)
-  { f: 97, dur: 30, pose: { pos: [ST - 2.6, 3.6, 2.6], look: [ST, 2.2, -6], fov: 62 } },                     // two banks: crane up, the facade
-  { f: 150, dur: 16, ease: "out", pose: { pos: [ST + 0.4, 1.2, -2.6], look: [ST + 1.8, 7, -12], fov: 66 } },  // whip up: the sun, broad daylight
-  { f: 188, dur: 1, pose: { pos: [ST + 0.15, 1.38, -3.0], look: [ST + 0.05, 1.38, -4.6], fov: 50 } },        // cut: his face, no mask
-  { f: 197, dur: 6, ease: "out", pose: { pos: [ST + 0.12, 1.38, -3.4], look: [ST + 0.05, 1.38, -4.6], fov: 46 } },
-  { f: 225, dur: 20, pose: { pos: [ST - 0.7, 1.45, -3.3], look: [ST + 0.05, 1.38, -4.6], fov: 48, roll: 4 } }, // no disguise (orbit)
-  // bank interior
-  { f: 259, dur: 1, pose: { pos: [BK + 2.3, 2.7, 2.4], look: [BK, 1.3, -0.5], fov: 60, roll: -4 } },         // cut: the security camera's view
-  { f: 270, dur: 18, pose: { pos: [BK + 1.6, 2.45, 1.4], look: [BK, 1.4, -0.5], fov: 54, roll: -4 } },        // he smiles at it
-  { f: 292, dur: 16, pose: { pos: [BK + 2.55, 2.9, 2.0], look: [BK + 2.85, 2.95, 2.75], fov: 50 } },          // the camera itself
+  // street + bank, day — always on the robber or the bank
+  { f: 0, pose: { pos: [ST + 1.6, 1.1, 3.2], look: [ST - 1.5, 1.3, -2.8], fov: 64, roll: -2 } },
+  { f: 34, dur: 26, pose: { pos: [ST + 1.0, 1.2, 1.6], look: [ST - 1.2, 1.2, -3.0], fov: 56 } },
+  { f: 78, dur: 20, pose: { pos: [ST + 0.3, 1.3, 0.4], look: [ST - 0.6, 1.25, -3.8], fov: 52, roll: 2 } },
+  { f: 97, dur: 30, pose: { pos: [ST + 0.5, 2.6, 2.6], look: [ST, 2.2, -5.5], fov: 62 } },                 // two banks
+  { f: 150, dur: 16, pose: { pos: [ST - 1.5, 0.6, 3.5], look: [ST + 1.5, 4, -8], fov: 70 } },              // broad daylight: him + the sun
+  { f: 187, dur: 1, pose: { pos: [ST + 0.1, 1.33, -2.9], look: [ST + 0.05, 1.3, -4.6], fov: 50 } },        // no mask
+  { f: 197, dur: 6, ease: "out", pose: { pos: [ST + 0.1, 1.33, -3.05], look: [ST + 0.05, 1.3, -4.6], fov: 48 } },
+  { f: 225, dur: 20, pose: { pos: [ST - 0.5, 1.4, -3.0], look: [ST + 0.05, 1.3, -4.6], fov: 50, roll: 3 } }, // no disguise
+  // bank interior: the security camera's view of him
+  { f: 259, dur: 1, pose: { pos: [BK + 2.3, 2.7, 2.4], look: [BK, 1.1, 0.2], fov: 56, roll: -4 } },
+  { f: 270, dur: 30, pose: { pos: [BK + 1.9, 2.4, 2.0], look: [BK, 1.2, 0.2], fov: 52, roll: -4 } },
   // kitchen, night
-  { f: 327, dur: 1, pose: { pos: [KI + 0.2, 1.7, 0.7], look: [KI + 0.1, 0.95, -0.4], fov: 50 } },            // cut: his secret?
-  { f: 358, dur: 8, ease: "out", pose: { pos: [KI + 0.15, 1.5, 0.2], look: [KI + 0.1, 0.95, -0.4], fov: 40 } }, // LEMON JUICE (punch)
-  { f: 394, dur: 1, pose: { pos: [KI + 0.9, 1.5, 1.6], look: [KI - 0.4, 1.35, 0.4], fov: 52 } },              // cut: he rubs it on his face
-  { f: 420, dur: 26, pose: { pos: [KI + 0.3, 1.45, 1.4], look: [KI - 0.4, 1.4, 0.4], fov: 46, roll: 3 } },
-  { f: 458, dur: 1, pose: { pos: [KI + 0.55, 1.4, 0.2], look: [KI + 0.55, 0.9, -0.45], fov: 50 } },           // cut: paper + candle
-  { f: 494, dur: 30, pose: { pos: [KI + 0.55, 1.25, -0.05], look: [KI + 0.55, 0.91, -0.45], fov: 44 } },     // the hidden words appear
-  { f: 558, dur: 1, pose: { pos: [KI - 0.2, 1.2, 2.2], look: [KI - 0.4, 1.35, 0.4], fov: 52, roll: -3 } },    // cut: proud pose
-  { f: 571, dur: 8, ease: "out", pose: { pos: [KI - 0.3, 1.3, 1.6], look: [KI - 0.4, 1.4, 0.4], fov: 46 } },  // HIM (punch)
+  { f: 327, dur: 1, pose: { pos: [KI + 0.8, 1.45, 2.2], look: [KI - 0.1, 1.05, -0.1], fov: 55 } },         // his secret: him + lemons
+  { f: 358, dur: 8, ease: "out", pose: { pos: [KI + 0.1, 1.35, 1.9], look: [KI - 0.35, 1.25, 0.4], fov: 48 } }, // holds up the lemon
+  { f: 394, dur: 1, pose: { pos: [KI - 0.2, 1.35, 1.75], look: [KI - 0.4, 1.3, 0.4], fov: 46 } },          // rubs it on his face
+  { f: 420, dur: 26, pose: { pos: [KI - 0.35, 1.35, 1.55], look: [KI - 0.4, 1.3, 0.4], fov: 44 } },
+  { f: 458, dur: 1, pose: { pos: [KI + 0.62, 1.4, 0.25], look: [KI + 0.68, 0.94, -0.4], fov: 54 } },       // paper + candle
+  { f: 494, dur: 30, pose: { pos: [KI + 0.63, 1.3, 0.1], look: [KI + 0.68, 0.94, -0.4], fov: 50 } },
+  { f: 558, dur: 1, pose: { pos: [KI - 0.1, 1.3, 2.3], look: [KI - 0.4, 1.2, 0.4], fov: 50, roll: -3 } },   // proud
+  { f: 571, dur: 8, ease: "out", pose: { pos: [KI - 0.2, 1.3, 2.0], look: [KI - 0.4, 1.2, 0.4], fov: 48 } },
   // house, night
-  { f: 615, dur: 1, pose: { pos: [HO + 3.2, 1.1, 4.2], look: [HO, 1.6, 0], fov: 62, roll: 3 } },              // cut: police at his door
-  { f: 630, dur: 40, pose: { pos: [HO + 2.0, 1.4, 2.8], look: [HO, 1.5, 0], fov: 56 } },
-  { f: 688, dur: 18, pose: { pos: [HO - 1.4, 1.5, 2.2], look: [HO + 0.2, 1.4, 0.5], fov: 52, roll: -3 } },    // the tape on a TV
-  { f: 730, dur: 20, pose: { pos: [HO - 0.3, 1.45, 2.3], look: [HO, 1.4, 0.2], fov: 44 } },                   // his answer
-  { f: 768, dur: 1, pose: { pos: [HO + 0.1, 1.4, 1.75], look: [HO, 1.3, 0.2], fov: 50, roll: 4 } },          // cut: "but I wore the juice"
+  { f: 615, dur: 1, pose: { pos: [HO + 2.4, 1.3, 4.6], look: [HO + 0.4, 1.2, 0.8], fov: 58, roll: 3 } },
+  { f: 630, dur: 40, pose: { pos: [HO + 1.8, 1.35, 3.8], look: [HO + 0.4, 1.2, 0.8], fov: 56 } },
+  { f: 688, dur: 18, pose: { pos: [HO + 0.3, 1.25, 3.2], look: [HO + 0.4, 1.0, 0.7], fov: 60 } },        // the tape
+  { f: 730, dur: 20, pose: { pos: [HO + 0.2, 1.25, 2.9], look: [HO + 0.35, 1.0, 0.7], fov: 57 } },
+  { f: 767, dur: 1, pose: { pos: [HO + 0.0, 1.3, 1.75], look: [HO - 0.05, 1.15, 0.25], fov: 56, roll: 3 } }, // "but I wore the juice"
   // study
-  { f: 812, dur: 1, pose: { pos: [SY + 1.6, 1.4, 3.0], look: [SY, 1.2, 0], fov: 58 } },                       // cut: two psychologists
-  { f: 850, dur: 40, pose: { pos: [SY + 0.6, 1.25, 1.6], look: [SY, 1.0, 0.2], fov: 50 } },                  // the newspaper
-  { f: 905, dur: 22, pose: { pos: [SY + 0.2, 2.0, 1.6], look: [SY + 0.1, 2.05, -1.9], fov: 52 } },           // the curve on the board
-  // ending: him, holding the lemon, to us
-  { f: 967, dur: 1, pose: { pos: [ST + 0.1, 1.4, -2.6], look: [ST + 0.05, 1.38, -4.6], fov: 52 } },
-  { f: 1010, dur: 60, pose: { pos: [ST + 0.08, 1.38, -3.25], look: [ST + 0.05, 1.38, -4.6], fov: 46 } },
+  { f: 812, dur: 1, pose: { pos: [SY + 1.4, 1.5, 3.2], look: [SY, 1.2, -0.5], fov: 56 } },
+  { f: 850, dur: 40, pose: { pos: [SY + 0.4, 1.4, 2.2], look: [SY, 1.05, -0.3], fov: 50 } },
+  { f: 905, dur: 22, pose: { pos: [SY + 0.1, 1.75, 2.7], look: [SY + 0.1, 1.6, -1.2], fov: 56 } },          // the curve on the board
+  // ending
+  { f: 967, dur: 1, pose: { pos: [ST + 0.1, 1.33, -2.6], look: [ST + 0.05, 1.25, -4.6], fov: 52 } },
+  { f: 1010, dur: 60, pose: { pos: [ST + 0.08, 1.33, -2.95], look: [ST + 0.05, 1.25, -4.6], fov: 50 } },
 ];
 
 // ---------- sets ----------
@@ -107,7 +107,7 @@ const Street: React.FC<{ f: number }> = ({ f }) => (
     </group>
   </group>
 );
-const BankInside: React.FC = () => (
+const BankInside: React.FC<{ cam: [number, number, number] }> = ({ cam }) => (
   <group>
     <Ink geo={G.box} map={P.tiles("#d8cdb6", "#b9ad94")} position={[BK, -0.05, 0]} scale={[8, 0.1, 8]} t={0} />
     <Ink geo={G.box} color="#c9b48a" position={[BK, 2, -2.6]} scale={[8, 4, 0.2]} t={0.02} />
@@ -117,7 +117,7 @@ const BankInside: React.FC = () => (
     <Ink geo={G.box} color="#e9e1cf" position={[BK - 0.4, 1.12, -1.6]} scale={[4.3, 0.06, 0.8]} t={0.014} />
     {[-1.8, -0.4, 1.0].map((x) => <Ink key={x} geo={G.box} color="#9fd2e8" position={[BK + x, 1.6, -1.6]} scale={[1.1, 0.9, 0.04]} t={0.014} />)}
     {/* a clerk behind the glass, hands up */}
-    <Bean position={[BK - 0.4, 0.15, -2.15]} body="#3a6a8a" skin="#c68a5e" mood="shocked" armL={150} armR={150} />
+    <Char2D cam={cam} position={[BK - 0.4, 0.0, -2.15]} body="#3a6a8a" skin="#c68a5e" mood="shocked" armL={160} armR={160} tint="#fff6ea" />
     {/* the security camera on the wall */}
     <group position={[BK + 2.85, 2.95, 2.75]} rotation={[0.35, -2.4, 0]}>
       <Ink geo={G.box} color="#e9e6dc" scale={[0.24, 0.22, 0.46]} t={0.014} />
@@ -209,7 +209,7 @@ const TV: React.FC<{ on: number }> = ({ on }) => (
     })} /></mesh>
   </group>
 );
-const Study: React.FC<{ f: number }> = ({ f }) => {
+const Study: React.FC<{ f: number; cam: [number, number, number] }> = ({ f, cam }) => {
   const curve = smoother(ramp(f, 905, 960));
   const steps = Math.round(curve * 12);
   return (
@@ -239,25 +239,22 @@ const Study: React.FC<{ f: number }> = ({ f }) => {
       {Array.from({ length: 5 }, (_, i) => <Ink key={i} geo={G.box} color={["#b5543c", "#3d6f8f", "#d9a441", "#5e8c5a", "#7a4f8c"][i]} position={[SY + 2.2 + i * 0.1, 1.2, -1.8]} scale={[0.08, 0.5, 0.35]} t={0.01} />)}
       <Ink geo={G.box} color="#6a4228" position={[SY + 2.4, 0.95, -1.8]} scale={[0.8, 0.04, 0.4]} t={0.01} />
       {/* the two psychologists */}
-      <Bean position={[SY - 0.45, 0.0, -0.75]} body="#f4f2ec" skin="#f0c49c" glasses coat="labcoat" mood={f > 905 ? "happy" : "neutral"} blinkT={blink(f, 21)} look={[2, 6]} armR={60} elbowR={-40} />
-      <Bean position={[SY + 0.55, 0.0, -0.75]} body="#e9eef4" skin="#c68a5e" glasses coat="labcoat" mood={f > 870 ? "sly" : "neutral"} blinkT={blink(f, 22)} look={[-2, 6]} headTurn={-10} armL={50} elbowL={-50} />
+      <Char2D cam={cam} position={[SY - 0.45, 0.0, -0.75]} body="#f4f2ec" glasses coat="labcoat" mood={f > 905 ? "happy" : "neutral"} blink={blink(f, 21)} look={f > 905 ? [4, -6] : [3, 6]} armR={f > 905 ? 150 : 10} elbowR={f > 905 ? -15 : 0} tint="#fff2e0" />
+      <Char2D cam={cam} position={[SY + 0.55, 0.0, -0.75]} body="#e9eef4" skin="#c68a5e" glasses coat="labcoat" mood={f > 870 ? "sly" : "neutral"} blink={blink(f, 22)} look={[-3, 6]} tint="#fff2e0" />
     </group>
   );
 };
 
 // ---------- the robber (purple hoodie, red beanie) ----------
-const LEMON = <Ink geo={G.sphere} map={P.lemon()} scale={[0.09, 0.07, 0.07]} t={0.012} />;
-
 const Scene: React.FC = () => {
   const f = useCurrentFrame();
   const pose = camAt(f, CAMS);
+  const cam = pose.pos as [number, number, number];
   const set = f < 260 || f >= 968 ? "street" : f < 328 ? "bank" : f < 616 ? "kitchen" : f < 813 ? "house" : "study";
   const walk = smoother(ramp(f, 4, 150));
-  const robber = {
-    street: { pos: [ST + lerp(-2.6, 0.05, walk), 0, lerp(-1.6, -4.6, walk)] as [number, number, number], yaw: f >= 968 ? 0 : f < 150 ? Math.PI - 0.6 + walk * 0.6 : 0 },
-  };
-  const R = (props: Partial<React.ComponentProps<typeof Bean>> & { position: [number, number, number] }) =>
-    <Bean body="#6a3fa0" skin="#f0c49c" hat="#c0393a" blinkT={blink(f, 1)} {...props} />;
+  const R = (props: Partial<React.ComponentProps<typeof Char2D>> & { position: [number, number, number] }) =>
+    <Char2D cam={cam} body="#6a3fa0" hat={{ kind: "beanie", color: "#c0393a" }} blink={blink(f, 1)} {...props} />;
+  const UP = { armR: 30, elbowR: 120, hold: "lemon" as const };
   return (
     <>
       <RendererSetup exposure={set === "house" ? 1.15 : 1.05} />
@@ -269,48 +266,42 @@ const Scene: React.FC = () => {
           shadow-camera-left={-8} shadow-camera-right={8} shadow-camera-top={8} shadow-camera-bottom={-8} />
         <Street f={f} />
         {f < 968
-          ? <R position={robber.street.pos} yaw={robber.street.yaw} walk={walk > 0 && walk < 1 ? f * 0.3 : 0} mood={f < 188 ? "smug" : f < 225 ? "happy" : "smug"} look={f >= 188 ? [0, 0] : [0, -2]} headTurn={f >= 188 ? 0 : 0} />
-          : <R position={[ST + 0.05, 0, -4.6]} yaw={0} mood={f < 1010 ? "sly" : "smug"} look={[0, 0]} headTilt={-5} armR={120} elbowR={-95} holdR={LEMON} />}
+          ? <R position={[ST + lerp(-2.6, 0.05, walk), 0, lerp(-1.6, -4.6, walk)]} walk={walk > 0 && walk < 1 ? f * 0.3 : 0} mood={f < 188 ? "smug" : f < 225 ? "happy" : "smug"} />
+          : <R position={[ST + 0.05, 0, -4.6]} mood={f < 1010 ? "sly" : "smug"} {...UP} />}
       </>}
       {set === "bank" && <>
         <hemisphereLight args={["#fff0d8", "#7a6a5a", 0.9]} />
         <directionalLight position={[BK + 3, 6, 4]} intensity={1.8} color="#fff1d6" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-normalBias={0.03} />
         <pointLight position={[BK, 3.2, 0.6]} intensity={4} distance={8} decay={2} color="#ffe2b0" />
-        <BankInside />
-        <R position={[BK, 0, 0.2]} yaw={0.75} mood="happy" look={[6, -8]} headTurn={10} armR={f > 268 ? 160 + Math.sin(f * 0.5) * 14 : 20} elbowR={-10} />
+        <BankInside cam={cam} />
+        <R position={[BK, 0, 0.2]} mood="happy" look={[6, -8]} armR={f > 268 ? 150 + Math.sin(f * 0.5) * 12 : 8} elbowR={-10} tint="#fff6ea" />
       </>}
       {set === "kitchen" && <>
         <hemisphereLight args={["#ffd8a8", "#3a2a4a", 0.7]} />
         <pointLight position={[KI + 0.3, 2.8, 0.1]} intensity={8} distance={9} decay={2} color="#ffc890" castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.001} />
         <pointLight position={[KI + 0.8, 1.3, -0.3]} intensity={1.6} distance={2} decay={2} color="#ffb060" />
         <Kitchen f={f} />
-        {(f < 458 || f >= 558) && <R position={[KI - 0.4, 0, 0.4]} yaw={0.45} mood={f < 394 ? "sly" : f < 558 ? "happy" : "smug"} look={[0, 0]}
-          armR={f >= 394 && f < 458 ? 100 : f >= 558 ? 140 : 15} elbowR={f >= 394 && f < 458 ? -20 : f >= 558 ? -40 : 0}
-          faceR={f >= 394 && f < 458 ? <group position={[0.2 + Math.cos(f * 0.4) * 0.04, -0.1 + Math.sin(f * 0.4) * 0.05, 0.3]}>{LEMON}<Ink geo={G.sphere} color="#141118" position={[0.06, -0.04, -0.02]} scale={0.045} t={0.006} /></group> : undefined}
-          armL={f >= 558 ? 30 : 10} />}
-        <pointLight position={[KI - 0.1, 1.6, 1.8]} intensity={2.2} distance={4} decay={2} color="#ffe2c0" />
-        {f >= 571 && <Glow position={[KI - 0.1, 1.9, 0.6]} size={0.45 * smoother(ramp(f, 571, 580))} opacity={0.9} color="#fff6c8" />}
+        {(f < 458 || f >= 558) && <R position={[KI - 0.4, 0, 0.4]} tint="#ffeedd"
+          mood={f < 358 ? "sly" : f < 394 ? "smug" : f < 458 ? "happy" : "smug"} look={f < 358 ? [6, 4] : [0, 0]}
+          {...(f >= 358 && f < 394 ? UP : f >= 394 && f < 458 ? { hold: "lemonFace" as const, holdT: f } : f >= 558 ? { armR: 150, elbowR: 25, armL: 20 } : {})} />}
+        {f >= 571 && <Glow position={[KI - 0.4, 1.95, 0.45]} size={0.5 * smoother(ramp(f, 571, 580))} opacity={0.8} color="#fff6c8" />}
       </>}
       {set === "house" && <>
         <hemisphereLight args={["#5a6ad0", "#14183a", 0.75]} />
         <directionalLight position={[HO - 4, 7, -6]} intensity={1.4} color="#9fb2ff" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-normalBias={0.03}
           shadow-camera-left={-8} shadow-camera-right={8} shadow-camera-top={8} shadow-camera-bottom={-8} />
         <pointLight position={[HO + 0.85, 2.2, 0.6]} intensity={5} distance={6} decay={2} color="#ffc27a" />
-        <pointLight position={[HO, 1.6, 2.6]} intensity={2.2} distance={4} decay={2} color="#ffd9b8" />
         <House f={f} />
-        {/* officer: walks up and knocks, then holds up the tape on a TV */}
-        <Bean position={[HO + lerp(1.8, 0.75, smoother(ramp(f, 616, 640))), 0, lerp(2.4, 1.15, smoother(ramp(f, 616, 640)))]} yaw={-0.6} body="#24346e" skin="#c68a5e" hat="#1a254e" coat="uniform"
-          mood={f > 730 ? "sly" : "neutral"} blinkT={blink(f, 31)} walk={f < 640 ? f * 0.3 : 0}
-          armR={f >= 636 && f < 660 ? 90 + Math.sin(f * 0.9) * 10 : f >= 690 ? 95 : 10} elbowR={f >= 690 ? -40 : 0} armL={f >= 690 ? 95 : 10} elbowL={f >= 690 ? -40 : 0}
-          holdR={f >= 690 ? <group position={[-0.16, 0.15, 0.12]}><TV on={smoother(ramp(f, 694, 704))} /></group> : undefined} />
-        {f >= 650 && <R position={[HO - 0.05, 0, 0.25]} yaw={0.25} mood={f < 700 ? "neutral" : f < 776 ? "shocked" : "confused"} look={[8, 0]}
-          armR={f >= 776 ? 120 : 10} elbowR={f >= 776 ? -95 : 0} holdR={f >= 776 ? LEMON : undefined} />}
+        <Char2D cam={cam} position={[HO + lerp(1.8, 0.75, smoother(ramp(f, 616, 640))), 0, lerp(2.4, 1.15, smoother(ramp(f, 616, 640)))]} body="#24346e" skin="#c68a5e"
+          hat={{ kind: "cap", color: "#1a254e" }} coat="uniform" tint="#dfe2fa" mood={f > 730 ? "sly" : "neutral"} blink={blink(f, 31)} look={[-8, 0]} walk={f < 640 ? f * 0.3 : 0}
+          {...(f >= 690 ? { armR: 5, elbowR: 30, armL: 5, elbowL: 30, hold: "tv" as const, tvOn: smoother(ramp(f, 694, 704)) } : f >= 640 && f < 662 ? { armR: 100 + Math.sin(f * 0.9) * 10, elbowR: 30 } : {})} />
+        <R position={[HO - 0.05, 0, 0.25]} tint="#e4e6fa" mood={f < 700 ? "neutral" : f < 776 ? "shocked" : "confused"} look={[8, 0]} {...(f >= 776 ? UP : {})} />
       </>}
       {set === "study" && <>
         <hemisphereLight args={["#fff0d8", "#4a3a2a", 0.85]} />
         <directionalLight position={[SY + 2, 5, 4]} intensity={1.6} color="#ffe8c8" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-normalBias={0.03} />
         <pointLight position={[SY - 0.9, 1.4, 0.2]} intensity={2.5} distance={3} decay={2} color="#ffd08a" />
-        <Study f={f} />
+        <Study f={f} cam={cam} />
       </>}
     </>
   );
@@ -327,6 +318,8 @@ export const LemonJuice: React.FC = () => {
       </ThreeCanvas>
       <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(5,7,13,0) 60%, rgba(5,7,13,0.45) 100%)" }} />
       <AbsoluteFill style={{ background: "linear-gradient(rgba(5,7,13,0) 70%, rgba(5,7,13,0.35) 85%, rgba(5,7,13,0.45) 100%)" }} />
+      {f >= 260 && f < 328 && <div style={{ position: "absolute", top: 150, left: 80, display: "flex", alignItems: "center", gap: 18, fontFamily: "InterLocal", fontWeight: 800, fontSize: 64, color: "#fff", textShadow: "0 0 8px #000" }}>
+        <div style={{ width: 44, height: 44, borderRadius: 22, background: "#e8322a", opacity: 0.55 + 0.45 * Math.cos((f / 30) * Math.PI * 2) }} />REC</div>}
       <Captions f={f} words={WORDS} chunks={CHUNKS} />
       <AbsoluteFill style={{ backgroundColor: "#000", opacity: fade }} />
     </AbsoluteFill>
