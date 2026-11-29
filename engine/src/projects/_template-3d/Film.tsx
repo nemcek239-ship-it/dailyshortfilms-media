@@ -4,7 +4,7 @@ import { AbsoluteFill, staticFile, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { Captions, Sfx, Soundtrack } from "./kit";
 import { CHUNKS, VOICE_END, WORDS } from "./words";
-import { blink, CamKey, camAt, CameraRig, Character, G, Inked, kick, lerp, Painted, ramp, RendererSetup, smoother, toon } from "./kit3d";
+import { blink, CamKey, camAt, CameraRig, Character, Crate, G, Glow, kick, lerp, Painted, Picture, planks, Plant, ramp, RendererSetup, Shelf, smoother, Soft, soft, StringLights, stripes } from "./kit3d";
 
 // "The Last Door" — 3D PILOT (first ~13 s), 9:16. A dark room filling with water; a wall timer counts down from 0:60;
 // three doors: red handle, blue handle, no handle at all. Night = luminous blue (not black) + one warm practical bulb;
@@ -32,45 +32,80 @@ const CAMS: CamKey[] = [
   { f: 342, dur: 22, pose: { pos: [1.8, 1.2, -0.95], look: [1.8, 1.1, BACK], fov: 50 } },            // push: no handle at all
 ];
 
-// ---------- set ----------
+// ---------- set: a cluttered, cozy room that is filling with water (cozy 3D cartoon look) ----------
+const WALL = "#6c7184", WALL_D = "#5a5f72";
 const Room: React.FC<{ f: number; water: number; flick: number }> = ({ f, water, flick }) => {
   const secs = Math.max(0, 60 - Math.floor(f / 30));
+  const bobY = (k: number) => water + Math.sin(f * 0.06 + k) * 0.02;
   return (
     <group>
-      {/* floor, walls, ceiling */}
-      <mesh position={[0, 0, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[7, 7]} /><primitive object={toon("#3a3f5e")} attach="material" /></mesh>
-      <mesh position={[0, 1.7, BACK]} receiveShadow><planeGeometry args={[7, 3.4]} /><primitive object={toon("#4a5482")} attach="material" /></mesh>
-      <mesh position={[-3.4, 1.7, 0]} rotation={[0, Math.PI / 2, 0]} receiveShadow><planeGeometry args={[7, 3.4]} /><primitive object={toon("#3f4874")} attach="material" /></mesh>
-      <mesh position={[3.4, 1.7, 0]} rotation={[0, -Math.PI / 2, 0]} receiveShadow><planeGeometry args={[7, 3.4]} /><primitive object={toon("#3f4874")} attach="material" /></mesh>
-      <mesh position={[0, 3.4, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[7, 7]} /><primitive object={toon("#262b48")} attach="material" /></mesh>
-      {/* wall panel lines + skirting (≥ 1 cm proud, no z-fight) */}
-      {[-2.7, -0.9, 0.9, 2.7].map((x) => <mesh key={x} position={[x, 1.7, BACK + 0.012]}><boxGeometry args={[0.04, 3.4, 0.02]} /><primitive object={toon("#3c4570")} attach="material" /></mesh>)}
-      <Inked geo={G.box} color="#2f3556" position={[0, 0.06, BACK + 0.04]} scale={[7, 0.12, 0.06]} t={0.01} />
-      {/* high window: moonlight source (cool, emissive) */}
-      <Inked geo={G.box} color="#9fb8ff" emissive="#9fb8ff" ei={0.9} position={[-2.6, 2.75, BACK + 0.02]} scale={[0.9, 0.5, 0.04]} t={0.012} />
-      {[-2.6].map((x) => <mesh key={x} position={[x, 2.75, BACK + 0.05]}><boxGeometry args={[0.04, 0.5, 0.02]} /><meshBasicMaterial color="#1b1a2a" /></mesh>)}
-      {/* doors: frame, panel, handle (red / blue / none) */}
+      {/* shell: wood floor, painted walls, dark ceiling, skirting */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[7, 7]} /><primitive object={soft("#ffffff", 0.8, planks("#8a5a3a", "#7a4e32"))} attach="material" /></mesh>
+      <mesh position={[0, 1.7, BACK]} receiveShadow><planeGeometry args={[7, 3.4]} /><primitive object={soft(WALL)} attach="material" /></mesh>
+      <mesh position={[-3.4, 1.7, 0]} rotation={[0, Math.PI / 2, 0]} receiveShadow><planeGeometry args={[7, 3.4]} /><primitive object={soft(WALL_D)} attach="material" /></mesh>
+      <mesh position={[3.4, 1.7, 0]} rotation={[0, -Math.PI / 2, 0]} receiveShadow><planeGeometry args={[7, 3.4]} /><primitive object={soft(WALL_D)} attach="material" /></mesh>
+      <mesh position={[0, 3.4, 0]} rotation={[Math.PI / 2, 0, 0]}><planeGeometry args={[7, 7]} /><primitive object={soft("#2e2f3a")} attach="material" /></mesh>
+      <Soft geo={G.box} color="#e9e2d6" position={[0, 0.07, BACK + 0.02]} scale={[7, 0.14, 0.04]} />
+      {/* rug (under water) */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.1, 0.012, 0.7]} receiveShadow><planeGeometry args={[2.2, 1.5]} /><primitive object={soft("#ffffff", 0.95, stripes("#b0453c", "#d9b77a"))} attach="material" /></mesh>
+      {/* window on the left wall: cool moonlight */}
+      <group position={[-3.38, 2.1, -1.2]} rotation={[0, Math.PI / 2, 0]}>
+        <Soft geo={G.box} color="#e9e2d6" scale={[1.0, 1.1, 0.06]} />
+        <mesh position={[0, 0, 0.035]}><planeGeometry args={[0.86, 0.96]} /><meshBasicMaterial color={new THREE.Color(0.55, 0.68, 1.2)} toneMapped={false} /></mesh>
+        <Soft geo={G.box} color="#e9e2d6" position={[0, 0, 0.04]} scale={[0.04, 0.96, 0.02]} /><Soft geo={G.box} color="#e9e2d6" position={[0, 0, 0.04]} scale={[0.86, 0.04, 0.02]} />
+        <Soft geo={G.box} color="#8c2f3a" position={[-0.6, -0.05, 0.1]} scale={[0.22, 1.3, 0.05]} rough={0.95} />
+      </group>
+      {/* doors on the back wall: frame, panels, handle (red / blue / none) */}
       {DOORS.map((x, i) => (
         <group key={x} position={[x, 0, BACK + 0.06]}>
-          <Inked geo={G.box} color="#2a2236" position={[0, 1.1, 0]} scale={[1.18, 2.3, 0.1]} t={0.014} />
-          <Inked geo={G.box} color={["#6a4a3c", "#5a4a40", "#4a4048"][i]} position={[0, 1.05, 0.05]} scale={[0.98, 2.08, 0.06]} t={0.012} />
-          <Inked geo={G.box} color={["#7a5646", "#6a5648", "#58505a"][i]} position={[0, 1.45, 0.085]} scale={[0.7, 0.75, 0.02]} t={0.008} />
-          <Inked geo={G.box} color={["#7a5646", "#6a5648", "#58505a"][i]} position={[0, 0.55, 0.085]} scale={[0.7, 0.6, 0.02]} t={0.008} />
-          {i < 2 && <group position={[0.36, 1.05, 0.12]}>
-            <Inked geo={G.cyl} color="#2a2236" rotation={[Math.PI / 2, 0, 0]} scale={[0.03, 0.08, 0.03]} t={0.006} />
-            <Inked geo={G.sphere} color={i === 0 ? "#e0453c" : "#3a7be0"} emissive={i === 0 ? "#e0453c" : "#3a7be0"} ei={0.25} position={[0, 0, 0.06]} scale={0.055} t={0.008} />
+          <Soft geo={G.box} color="#e9e2d6" position={[0, 1.12, 0]} scale={[1.16, 2.28, 0.08]} />
+          <Soft geo={G.box} color={["#7a5440", "#6a5a4c", "#4e4a52"][i]} position={[0, 1.05, 0.045]} scale={[0.98, 2.08, 0.06]} rough={0.7} />
+          {[1.45, 0.55].map((y, k) => <Soft key={k} geo={G.box} color={["#8a6450", "#7a6a5c", "#5e5a62"][i]} position={[0, y, 0.082]} scale={[0.7, k ? 0.6 : 0.75, 0.02]} rough={0.7} />)}
+          {i < 2 && <group position={[0.36, 1.05, 0.11]}>
+            <Soft geo={G.cyl} color="#c9b48a" rotation={[Math.PI / 2, 0, 0]} scale={[0.028, 0.08, 0.028]} rough={0.3} />
+            <Soft geo={G.sphere} color={i === 0 ? "#e0453c" : "#3a7be0"} emissive={i === 0 ? "#e0453c" : "#3a7be0"} ei={0.35} rough={0.3} position={[0, 0, 0.06]} scale={0.055} />
           </group>}
         </group>
       ))}
-      {/* the countdown above the middle door (in-scene text, unlit) */}
-      <Inked geo={G.box} color="#17151d" position={[0, 2.72, BACK + 0.05]} scale={[0.95, 0.42, 0.08]} t={0.012} />
-      <Painted text={`0:${String(secs).padStart(2, "0")}`} w={0.82} h={0.32} position={[0, 2.72, BACK + 0.095]} fg="#ff5a4a" bg="#0b0a10" glow={f % 30 < 24 ? 1 : 0.55} />
-      {/* bulb on a cord (warm practical) */}
-      <mesh position={[0.4, 3.05, 0.4]}><cylinderGeometry args={[0.006, 0.006, 0.7]} /><meshBasicMaterial color="#1b1a2a" /></mesh>
-      <mesh position={[0.4, 2.68, 0.4]}><sphereGeometry args={[0.08, 20, 16]} /><meshBasicMaterial color={new THREE.Color(1.6 * flick, 1.25 * flick, 0.75 * flick)} toneMapped={false} /></mesh>
-      {/* props: a floating crate and a bucket for scale (≥ 12 props rule is for the full film) */}
-      <Inked geo={G.box} color="#7a5a3a" position={[-1.6, water - 0.08 + Math.sin(f * 0.06) * 0.02, 0.4]} rotation={[0.05, 0.5 + Math.sin(f * 0.03) * 0.05, 0.04]} scale={[0.45, 0.3, 0.45]} t={0.012} />
-      <Inked geo={G.cyl} color="#8a8f9c" position={[2.2, 0.2, 1.2]} scale={[0.2, 0.4, 0.2]} t={0.01} />
+      {/* pictures between the doors, the countdown above the middle door */}
+      <Picture position={[-0.9, 1.75, BACK + 0.03]} w={0.34} h={0.44} seed="a" />
+      <Picture position={[0.9, 1.6, BACK + 0.03]} w={0.3} h={0.38} seed="b2" />
+      <Soft geo={G.box} color="#17151d" position={[0, 2.68, BACK + 0.05]} scale={[0.95, 0.42, 0.08]} rough={0.5} />
+      <Painted text={`0:${String(secs).padStart(2, "0")}`} w={0.82} h={0.32} position={[0, 2.68, BACK + 0.095]} fg="#ff5a4a" bg="#0b0a10" glow={f % 30 < 24 ? 1 : 0.6} />
+      {/* shelves on both side walls, a plant, crates, a floor lamp */}
+      <Shelf position={[-3.2, 0.0, 0.9]} rotation={[0, Math.PI / 2, 0]} w={1.4} h={2.0} seed="L" />
+      <Shelf position={[3.2, 0.0, -0.4]} rotation={[0, -Math.PI / 2, 0]} w={1.2} h={1.8} seed="R" />
+      <Picture position={[3.37, 2.35, 1.2]} rotation={[0, -Math.PI / 2, 0]} w={0.5} h={0.36} seed="c7" />
+      <Plant position={[2.7, 0, -2.5]} s={1.3} />
+      <Crate position={[-1.7, bobY(1) - 0.1, 0.5]} rotation={[0.05, 0.5 + Math.sin(f * 0.03) * 0.05, 0.04]} s={0.42} />
+      <Crate position={[1.3, bobY(2) - 0.1, 1.6]} rotation={[-0.04, -0.3, 0.06]} s={0.32} color="#c99a62" />
+      <Soft geo={G.sphere} color="#f2c14e" position={[-0.8, bobY(3) + 0.03, 1.8]} scale={[0.07, 0.06, 0.08]} rough={0.4} />
+      <group position={[2.6, 0, 1.9]}>
+        <Soft geo={G.cyl} color="#2a2630" position={[0, 0.02, 0]} scale={[0.18, 0.04, 0.18]} />
+        <Soft geo={G.cyl} color="#2a2630" position={[0, 0.8, 0]} scale={[0.02, 1.6, 0.02]} />
+        <Soft geo={G.cyl} color="#e9dcc4" emissive="#ffcf8a" ei={0.6 * flick} position={[0, 1.65, 0]} scale={[0.2, 0.26, 0.2]} rough={0.9} />
+        <Glow position={[0, 1.62, 0.15]} size={0.9 * flick} opacity={0.55} />
+      </group>
+      <group position={[-2.75, 0, -2.6]}>
+        <Soft geo={G.box} color="#6a4a36" position={[0, 0.35, 0]} scale={[0.5, 0.06, 0.4]} />
+        {[[-0.2, -0.15], [0.2, -0.15], [-0.2, 0.15], [0.2, 0.15]].map(([x, z], i) => <Soft key={i} geo={G.box} color="#5a3e2c" position={[x, 0.17, z]} scale={[0.04, 0.34, 0.04]} />)}
+        <Soft geo={G.cyl} color="#3a5a7a" position={[0, 0.48, 0]} scale={[0.07, 0.2, 0.07]} rough={0.4} />
+        <Soft geo={G.cyl} color="#f1e3c8" emissive="#ffcf8a" ei={0.7 * flick} position={[0, 0.66, 0]} scale={[0.14, 0.16, 0.14]} />
+        <Glow position={[0, 0.66, 0.1]} size={0.6 * flick} opacity={0.6} />
+        <pointLight position={[0, 0.8, 0.2]} intensity={2.2 * flick} distance={2.6} decay={2} color="#ffbf78" />
+      </group>
+      <group position={[2.55, 0, -2.65]}>
+        <Crate position={[0, 0.16, 0]} s={0.44} color="#c99a62" />
+        <Crate position={[0.05, 0.5, 0.02]} rotation={[0, 0.3, 0]} s={0.34} color="#b88a5a" />
+      </group>
+      <group position={[0.9, 2.15, BACK + 0.05]}>
+        <Soft geo={G.box} color="#6a4a36" scale={[0.6, 0.06, 0.06]} />
+        {[-0.2, 0, 0.2].map((x, i) => <Soft key={i} geo={G.cyl} color="#c9b48a" position={[x, -0.05, 0.05]} rotation={[Math.PI / 2.6, 0, 0]} scale={[0.012, 0.1, 0.012]} rough={0.3} />)}
+        <Soft geo={G.sphere} color="#c0453a" position={[-0.2, -0.16, 0.1]} scale={[0.12, 0.08, 0.12]} rough={0.9} />
+      </group>
+      {/* string lights across the room */}
+      <StringLights from={[-3.3, 3.05, -2.8]} to={[3.3, 3.05, -2.8]} n={18} sag={0.3} f={f} />
+      <StringLights from={[-3.3, 3.1, 1.6]} to={[3.3, 3.1, -0.4]} n={16} sag={0.35} f={f + 40} />
     </group>
   );
 };
@@ -86,7 +121,7 @@ const Water: React.FC<{ f: number; y: number }> = ({ f, y }) => {
   pos.needsUpdate = true; geo.computeVertexNormals();
   return (
     <mesh geometry={geo} rotation={[-Math.PI / 2, 0, 0]} position={[0, y, 0]}>
-      <meshPhysicalMaterial color="#3d8fd6" transparent opacity={0.72} roughness={0.15} metalness={0} clearcoat={1} clearcoatRoughness={0.1} />
+      <meshPhysicalMaterial color="#3a8fb8" transparent opacity={0.68} roughness={0.12} metalness={0} clearcoat={1} clearcoatRoughness={0.08} />
     </mesh>
   );
 };
@@ -100,18 +135,21 @@ const Scene: React.FC = () => {
   const turn = smoother(ramp(f, 128, 150));
   return (
     <>
-      <RendererSetup exposure={1.1} />
+      <RendererSetup exposure={1.2} />
       <CameraRig pose={pose} shake={kick(f, [362], 0.025)} />
-      <color attach="background" args={["#141a3a"]} />
-      <fogExp2 attach="fog" args={["#1c2350", 0.03]} />
-      <hemisphereLight args={["#5a6ad0", "#141a3a", 0.9]} />
-      <directionalLight position={[-2.6, 4.5, -4]} intensity={1.9} color="#9fb2ff" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-normalBias={0.025}
+      <color attach="background" args={["#1a1c28"]} />
+      <fog attach="fog" args={["#2a2632", 6, 16]} />
+      <hemisphereLight args={["#8a94c8", "#3a2a26", 0.55]} />
+      <directionalLight position={[-6, 3.6, -1.2]} intensity={1.2} color="#9fb6ff" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-normalBias={0.025}
         shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={5} shadow-camera-bottom={-5} />
-      <pointLight position={[0.4, 2.6, 0.4]} intensity={9 * flick} distance={9} decay={2} color="#ffc27a" />
-      <pointLight position={[0, 2.4, BACK + 0.6]} intensity={0.9} distance={3} decay={2} color="#ff6a5a" />
+      <pointLight position={[0, 2.75, -2.4]} intensity={7 * flick} distance={7} decay={2} color="#ffc27a" />
+      <pointLight position={[0.2, 2.8, 0.7]} intensity={6 * flick} distance={7} decay={2} color="#ffbf78" />
+      <pointLight position={[2.6, 1.6, 1.9]} intensity={5 * flick} distance={5} decay={2} color="#ffb870" castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.001} />
+      <pointLight position={[0.15 + 1.1 * Math.cos(lerp(0.25, Math.PI + 0.25, turn) - 0.9), 1.9, 0.6 + 1.1 * Math.sin(lerp(0.25, Math.PI + 0.25, turn) + 0.6)]} intensity={2.6} distance={3.2} decay={2} color="#ffd2a8" />
+      <pointLight position={[0.15, 1.6, 2.4]} intensity={1.6} distance={4} decay={2} color="#ffd9b8" />
       <Room f={f} water={water} flick={flick} />
       <Water f={f} y={water} />
-      <Character position={[0.15, 0, 0.6]} yaw={lerp(0.25, Math.PI + 0.25, turn)} coat="#1fb3a3" hair="tuft"
+      <Character position={[0.15, 0, 0.6]} yaw={lerp(0.25, Math.PI + 0.25, turn)} coat="#1f8f86" coatLine="#f2d27a" coatDark="#0d3b3a" hair="cap" hairColor="#6b4a32"
         mood={f < 60 ? "worried" : f < 130 ? "scared" : "determined"} blinkT={blink(f, 1)} look={f < 130 ? [0, -2] : [0, 0]}
         headTurn={Math.sin(f * 0.05) * 6} armL={f < 130 ? 20 + Math.sin(f * 0.2) * 8 : 12} armR={f < 130 ? 20 - Math.sin(f * 0.2) * 8 : 12} elbowL={-30} elbowR={-30}
         sweat={f / 30} />
@@ -123,7 +161,7 @@ export const LastDoor3D: React.FC = () => {
   const f = useCurrentFrame();
   const fade = Math.max(1 - ramp(f, 0, 6), ramp(f, FILM_FRAMES - 12, FILM_FRAMES - 1));
   return (
-    <AbsoluteFill style={{ backgroundColor: "#141a3a" }}>
+    <AbsoluteFill style={{ backgroundColor: "#1a1c28" }}>
       <Soundtrack total={FILM_FRAMES} voice={staticFile("projects/last-door-3d/narration.wav")} voiceEnd={VOICE_END} music="music_tense" musicLen={FILM_FRAMES} amb="amb_water" ambVol={0.45} sfx={SFX} />
       <ThreeCanvas width={1080} height={1920} shadows linear={false} flat={false} gl={{ antialias: true, preserveDrawingBuffer: true }}>
         <Scene />

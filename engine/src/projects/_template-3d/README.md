@@ -12,3 +12,12 @@ Pilot: "The Last Door" (first 13 s). Copy this folder to `engine/src/projects/<s
   inserts fill ~half the frame, faces at 30–45 % of the height, captions sit at y 1380 (bottom 300 px free).
 - Determinism: everything is a function of the frame (no Math.random / Date / useFrame deltas). Water/cloth: displace vertices from `f`.
 - Captions: pop-in word captions from `kit.tsx` (owner's choice), HTML overlay above the canvas.
+
+## Look v2 (owner's reference, 29.11): cozy soft-lit 3D cartoon
+Use `Soft` (MeshStandard, rough 0.8–0.9) for everything; ink only thin on characters (`Character` does it). Characters: big round head,
+hair cap with strands + bangs, thick capsule brows, big dark oval eyes with a highlight, stick limbs (#1d1a22), big round hands, plaid hoodie
+with strings (`plaid(base, line, dark)`). Rooms are fully dressed: `Shelf` (books, plants, figurines), `Picture`, `Plant`, `Crate`, side tables,
+lamps with `Glow` sprites, `StringLights` across the ceiling, plank floors (`planks`), rugs (`stripes`). Light: warm practicals (point lights,
+decay 2) + a cool window/moon key with shadows + a weak hemisphere; ALWAYS add a warm face key near the hero (~40° off the lens) or faces go brown.
+Face parts must sit on the head surface (z ≈ 0.28–0.29 at the front) or they sink in.
+The previous flat-toon version is kept as `kit3d_toon_v1.tsx.txt` for reference.
