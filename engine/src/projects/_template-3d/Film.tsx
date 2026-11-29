@@ -94,7 +94,7 @@ const Water: React.FC<{ f: number; y: number }> = ({ f, y }) => {
 const Scene: React.FC = () => {
   const f = useCurrentFrame();
   const water = lerp(0.18, 0.62, smoother(f / FILM_FRAMES));
-  const flick = f > 296 && f < 304 ? (f % 2 ? 0.35 : 1) : 1;
+  const flick = 1 - 0.6 * Math.sin(Math.PI * ramp(f, 294, 316)); // one slow dim (no strobing: periodic light changes ≤ 2 Hz)
   const pose = camAt(f, CAMS);
   // hero: faces us in the hook, turns to the doors on "three doors"
   const turn = smoother(ramp(f, 128, 150));
