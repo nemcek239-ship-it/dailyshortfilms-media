@@ -6,7 +6,7 @@ out = []
 for seg in transcript:
     a, b = seg["s"], seg["e"]
     words = [w["w"] for w in seg["words"]]
-    SUB = {"bazerman's": ["bazaar", "man's"], "stanislav": ["stan", "is", "love"], "petrov": ["pet", "trough"]}
+    SUB = {"bazerman's": ["bazaar", "man's"], "stanislav": ["stan", "is", "love"], "petrov": ["pet", "trough"], "okene": ["oh", "ken", "nay"]}
     norm = lambda w: [x for t in re.sub(r"[^a-z' ]", " ", w.lower().replace("-", " ")).split() for x in SUB.get(t, [t])]
     toks = []; owner = []
     for i, w in enumerate(words):
