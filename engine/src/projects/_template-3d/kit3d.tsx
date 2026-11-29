@@ -82,7 +82,7 @@ export const textTexture = (text: string, opts: { w?: number; h?: number; bg?: s
   if (!TEX.has(key)) {
     if (TEX.size > 200) TEX.clear();
     const c = document.createElement("canvas"); c.width = w; c.height = h;
-    const g = c.getContext("2d")!; g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    const g = c.getContext("2d")!; if (bg !== "none") { g.fillStyle = bg; g.fillRect(0, 0, w, h); }
     g.fillStyle = fg; g.font = font; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(text, w / 2, h / 2 + 6);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; TEX.set(key, t);
   }
@@ -93,7 +93,7 @@ export const Painted: React.FC<{ text: string; w: number; h: number; position: [
   return (
     <mesh position={position} rotation={rotation}>
       <planeGeometry args={[w, h]} />
-      <meshBasicMaterial map={tex} toneMapped={false} color={new THREE.Color(glow, glow, glow)} />
+      <meshBasicMaterial map={tex} toneMapped={false} transparent={bg === "none"} depthWrite={bg !== "none"} color={new THREE.Color(glow, glow, glow)} />
     </mesh>
   );
 };
